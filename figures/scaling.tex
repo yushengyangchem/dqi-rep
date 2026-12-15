@@ -1,0 +1,43 @@
+\begin{figure}[tbp]
+\centering
+\input{figures/scaling_data}
+\begin{tikzpicture}[font=\small]
+  \def\savingsy#1{1.03*log10(#1/.1)}
+  \node[anchor=south west,inner sep=0pt] at (0,3.38)
+    {Sum of best per-row savings (\% of native nonzeros)};
+  \foreach \tick in {.1,1,10,100} {
+    \pgfmathsetmacro{\yy}{\savingsy{\tick}}
+    \draw[black!17] (0,\yy) -- (7.85,\yy);
+    \node[anchor=east] at (0,\yy) {\pgfmathprintnumber[fixed]{\tick}};
+  }
+  \draw (0,3.09) -- (0,0) -- (7.85,0);
+  \foreach \index/\clauses/\value in \SavingsUniform {
+    \node[below] at ({3.3*\index-2.65},0) {\clauses};
+  }
+  \node at (3.95,-.72) {Clauses \(m\)};
+  \newcommand{\plotfamily}[4]{%
+    \foreach \i/\m/\value [remember=\xx as \prevx,remember=\yy as \prevy] in #1 {
+      \pgfmathsetmacro{\xx}{3.3*\i-2.65}
+      \pgfmathsetmacro{\yy}{\savingsy{\value}}
+      \ifnum\i>1
+        \draw[#2,thick,#3] (\prevx,\prevy) -- (\xx,\yy);
+      \fi
+      \fill[#2] (\xx,\yy) circle (2pt);
+      \ifnum\i=3
+        \node[anchor=west,text=#2] at (7.95,\yy) {#4};
+      \fi
+    }
+  }
+  \plotfamily{\SavingsUniform}{plotblue}{solid}{Uniform}
+  \plotfamily{\SavingsPaired}{plotorange}{dashed}{Paired}
+  \pgfmathsetmacro{\referenceheight}{\savingsy{\ReferenceSavings}}
+  \draw[black!65,thick,densely dotted] (0,\referenceheight) -- (7.85,\referenceheight);
+  \node[anchor=west] at (7.95,{\referenceheight-.11}) {50,000-clause reference};
+\end{tikzpicture}
+\caption{Local sparsification opportunities before decoding, on a logarithmic
+scale. Each point averages 20 matrices. For each target row we count
+its best admissible single addition on the native matrix. The dotted
+line gives the same statistic without a column-weight cap on the DQI
+reference instance \cite{dqidata}.}
+\label{fig:scaling}
+\end{figure}

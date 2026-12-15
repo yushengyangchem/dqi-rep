@@ -1,0 +1,22 @@
+# Local environment and reference materials
+/.direnv/
+/results/
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# LaTeX build files
+/build/
+/output/
+/main.pdf
+/main.aux
+/main.bbl
+/main.blg
+/main.fdb_latexmk
+/main.fls
+/main.log
+/main.out
+/main.synctex
+/main.synctex.gz

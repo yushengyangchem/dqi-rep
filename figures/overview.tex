@@ -1,0 +1,40 @@
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  head/.style={font=\small\bfseries,anchor=west,inner sep=0pt},
+  flowbox/.style={draw=black!45,rounded corners=2pt,align=center,
+               minimum width=7.05cm,minimum height=.68cm,inner sep=3pt},
+  flow/.style={->,>=stealth,semithick,draw=black!75}]
+  \node[head] at (0,0) {Circuit registers};
+  \node[head] at (7.2,0) {From checks to an assignment};
+  \node[anchor=east,font=\footnotesize,inner sep=0pt] at (6.25,0) {Qubits};
+  \foreach \y/\reg/\width in {
+    -.70/{Error bits}/{m},
+    -1.40/{Syndrome}/{n},
+    -2.10/{Flip history}/{Tm},
+    -2.80/{Residual syndrome history}/{(T-1)n},
+    -3.50/{Reusable scratch}/{\max(0,d_{\max}-2)}} {
+    \draw[black!20] (0,\y-.35) -- (6.25,\y-.35);
+    \node[anchor=west,inner sep=0pt] at (0,\y) {\reg};
+    \node[anchor=east,inner sep=0pt] at (6.25,\y) {\(\width\)};
+  }
+  \node[flowbox] (matrix) at (10.75,-.68)
+    {\(A\) \(\xrightarrow{\text{row additions}}\) \(H=UA\)};
+  \node[flowbox,draw=plotblue,fill=plotblue!5,minimum height=1cm] (quantum)
+    at (10.75,-1.93) {Prepare the error state, compute \(Hy\),\\
+                         run reversible BP1 on \(H\)};
+  \node[flowbox,draw=plotblue,fill=plotblue!5] (readout) at (10.75,-3.20)
+    {Postselect error zero, then apply Hadamards\\and measure \(x'\)};
+  \node[flowbox,draw=plotorange] (recover) at (10.75,-4.30)
+    {Recover \(x=U^Tx'\) classically};
+  \draw[flow] (matrix) -- (quantum);
+  \draw[flow] (quantum) -- (readout);
+  \draw[flow] (readout) -- (recover);
+\end{tikzpicture}
+\caption{Register layout and readout for a selected representation.
+For \(m\) clauses, \(n\) variables and \(T\) BP1 rounds, the largest
+column weight \(d_{\max}\) of \(H\) determines the scratch requirement.
+The circuit clears both histories and the scratch before readout.}
+\label{fig:overview}
+\end{figure}

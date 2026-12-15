@@ -1,0 +1,71 @@
+\section{Syndrome coordinates}
+\label{sec:equivalence}
+
+Let \(B\in\F^{m\times n}\) describe \(m\) XOR clauses on
+\(n\) binary variables, with target \(v\in\F^m\).
+The parity-check matrix is \(A=B^T\), with code
+\(\ker A\subseteq\F^m\). Write \(a_j\) for column \(j\) of \(A\).
+For an assignment \(x\in\F^n\), the fraction of satisfied clauses is
+\begin{equation}
+ Q_v(x)=1-\frac{\wt(Bx+v)}m
+ =\frac12+\frac{1}{2m}\sum_{j=1}^{m}(-1)^{v_j+a_j^Tx}.
+ \label{eq:Q}
+\end{equation}
+Arithmetic on binary vectors and matrices is over \(\F\).
+For an integer cutoff \(0\le\ell\le m\), let
+\(E_\ell=\{y\in\F^m:\wt(y)\le\ell\}\). Standard DQI prepares
+\begin{equation}
+ |\psi_v\rangle=\sum_{y\in E_\ell}c_y(-1)^{v^Ty}|y\rangle,
+ \qquad c_y=\frac{w_{\wt(y)}}{\sqrt{\binom m{\wt(y)}}},
+ \quad \sum_{k=0}^{\ell}w_k^2=1,
+ \label{eq:input}
+\end{equation}
+for real shell weights \(w_k\). A deterministic syndrome
+decoder \(D_A:\F^n\to\F^m\) returns an error estimate. Its
+reversible implementation uses clean workspace,
+giving the basis-state operation
+\begin{equation}
+ |y\rangle|0\rangle\longmapsto
+ |y+D_A(Ay)\rangle|Ay\rangle .
+ \label{eq:decode}
+\end{equation}
+The error register is postselected on zero and the syndrome
+register undergoes the Walsh--Hadamard transform
+\(\Had=H_2^{\otimes n}\), with \(H_2\) the single-qubit
+Hadamard, before measurement \cite{jordan2025}.
+
+\begin{theorem}[Coordinate equivalence]
+\label{thm:equivalence}
+Let \(U\in\GL(n,2)\) and \(H=UA\in\F^{n\times m}\).
+Then \(\ker H=\ker A\) and \(Hy=Uz\) is equivalent to
+\(Ay=z\). If \(D_H(s)=D_A(U^{-1}s)\) for every \(s=Hy\) with
+\(y\in E_\ell\), the circuit using \(H,D_H\) has the same joint
+distribution of acceptance and recovered assignment \(x=U^Tx'\)
+as the original circuit,
+even with rank-deficient \(A\) or decoding failures.
+\end{theorem}
+\begin{proof}
+The syndrome and kernel equivalences follow by applying
+\(U^{-1}\). Define the basis permutation
+\(P_U|z\rangle=|Uz\rangle\). The Walsh--Hadamard matrix elements give
+\(\Had P_U=P_{U^{-T}}\Had\), since
+\(x'^TUz=(U^Tx')^T z\). Under the paired decoder hypothesis
+the error register is identical in both circuits, and their
+syndrome registers are related by \(P_U\) before \(\Had\).
+Hence the final states are related by \(I\otimes P_{U^{-T}}\),
+which gives the claimed acceptance and output relation.
+Moreover \(H^Tx'=B(U^Tx')\).
+\end{proof}
+
+Equality of the recovered-error sets on \(E_\ell\) also suffices
+for equality of the accepted output probabilities \(p_H(x;v)=p_A(x;v)\)
+in Eq.~\eqref{eq:prob}, even if the decoders differ on failed inputs.
+Running BP1 on each Tanner graph can change
+the recovered set and hence the output distribution.
+
+The code's minimum distance \(d_{\min}\) and information-theoretic
+decoding limits are invariant. Perfect bounded-distance decoders
+satisfy the pairing condition on \(E_\ell\) when \(2\ell<d_{\min}\).
+To implement \(H\), we use \(\nnz(H)\) CNOT gates on the same
+\(n\)-qubit syndrome register. After the final Hadamards and
+measurement, we apply \(U^T\) classically.

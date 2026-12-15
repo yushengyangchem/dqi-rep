@@ -1,0 +1,317 @@
+\section{Numerical results}
+\label{sec:experiments}
+
+\paragraph{Choosing a representation.}
+First, on the native matrix, find the best admissible single row
+addition for each target row. Sum the positive savings and divide by
+the total number of nonzeros. Second, use this diagnostic to judge
+whether a longer search is worthwhile. Our guided search includes
+greedy row additions that reduce the number of nonzeros and keeps
+every column weight at most five. The full-circuit and larger synthetic
+experiments use the guided search at every diagnostic score. Third, rank the candidates, including
+the native matrix, by acceptance per logical gate. Fourth, on an
+accepted run, convert the measured string \(x'\) to \(x=U^Tx'\)
+classically. Table~\ref{tab:overview} summarizes the results. Repeated variable pairs provide many opportunities for
+these moves in the constructed family. On the larger uniform
+instances both the diagnostic and the observed gain decline with size.
+
+\begin{table}[htbp]
+\centering
+\caption{Performance relative to the native matrix. Ranges span point estimates
+across synthetic group sizes or three thresholds of one automotive program.
+Synthetic rows use acceptance per gate to select a matrix. Automotive
+rows use the sparsest candidate. The last row reports percentage points (pp).
+Pointwise intervals appear in Tables~\ref{tab:measurement},
+\ref{tab:multistep-large} and~\ref{tab:industry}.}
+\label{tab:overview}
+\small
+\begin{tabular}{@{}l r l r@{}}
+\toprule
+Setting & Clauses \(m\) & Metric & Selected versus native\\
+\midrule
+Full circuit, uniform & 16--24 & \(p_{\rm opt}/G_{\rm full}\) & \(1.45\text{--}1.57\times\)\\
+Full circuit, paired  & 16--24 & \(p_{\rm opt}/G_{\rm full}\) & \(1.70\text{--}2.14\times\)\\
+BP1 core, uniform & 128--512 & \(J/G_1\) & \(1.02\text{--}1.06\times\)\\
+BP1 core, paired & 128--512 & \(J/G_1\) & \(3.08\text{--}3.25\times\)\\
+Automotive, BP1 & 1001 & \(J/G_1\) & \(0.97\text{--}1.07\times\)\\
+Automotive, min-sum & 1001 & \(P_{\rm acc}\) & \(+2.8\) to \(+3.1\) pp\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Protocol}
+
+In each synthetic family we sample \(m=2n\) distinct clauses uniformly
+without replacement and draw the target uniformly from \(\F^m\).
+The uniform family admits all variable triples. The paired family
+admits the triples described in Proposition~\ref{prop:paired}.
+We compare selectors within common pools of one-step proposals and
+random walks. Guided pools also include sparsity descents
+(Appendix~\ref{app:candidate-generation}).
+The column-weight cap of five limits each BP1 flip AND to
+seven Toffoli gates and three reusable scratch qubits
+(Sec.~\ref{sec:circuit}).
+For each candidate we compare edge count, \(P_{\rm acc}/G_1\),
+\(J/G_1\), and \(M_4/G_1\). An exact \(p_{\rm opt}/G_1\)
+selector serves as a small-instance oracle.
+We take the shell weights from the normalized positive principal
+eigenvector of the tridiagonal matrix for binary DQI
+\cite[extended version, Eq.~(70)]{jordan2025}.
+Within each instance, the BP1 representations share the same shell
+cutoff \(\ell\), weights and round count \(T=3\) to isolate the
+effect of representation at a fixed decoder setting.
+
+For the small-instance selector diagnostics, we enumerate errors
+and assignments at \(n=8,10,12\) and \(\ell=2\), with 20 matrices
+per size and family and one target per matrix. The uniform family
+uses one-step proposals and random walks, and the paired family
+also uses guided descents. Sampled selectors use 512 trials.
+Acceptance-based scoring uses two independent errors per trial,
+matching the maximum decoder-call budget of each moment criterion.
+
+The full-circuit experiment (Table~\ref{tab:measurement}) uses
+an independent set of 20 matrices per size and family at the same
+small sizes, with guided pools for both families.
+
+The larger synthetic experiment (Table~\ref{tab:multistep-large})
+also uses guided pools for both families, with 20 matrices per
+size and family. We use the cutoff
+\(\ell=\operatorname{round}(\sqrt{m}/2)\), giving \(6,8,11\)
+at \(m=128,256,512\), respectively. This common schedule lets the
+maximum error weight grow with instance size while keeping the errors
+sparse. The corresponding fractions \(\ell/m\) fall from 4.7\% to 2.1\%.
+We use the same prefactor for every matrix and representation.
+We rank candidates by each decoder-based
+criterion using 512 training samples and rerank a shortlist of
+eight, including the native matrix, on 2,048 separate refinement
+samples. Candidates within a stage share the same random draws.
+An independent bank of 10,000 samples evaluates the selected
+representations, and a separate bank of 2,000 errors measures
+recovery at weight \(\ell\). The independent evaluation avoids
+reusing the scores that selected the candidates. Paired bootstrap
+intervals use 4,000 resamples of whole matrices and describe the performance
+of the specified selection rules. The intervals are pointwise
+across the reported comparisons.
+
+\subsection{Small-instance selector diagnostics}
+
+On small instances, selection by exact \(P_{\rm acc}/G_1\) gives
+higher mean \(p_{\rm opt}/G_1\) in all six groups when the pool
+allows sequences of row additions than when it allows at most one
+addition (Table~\ref{tab:multistep-exact}). As a retrospective check, we
+compute Spearman rank correlations across candidates within each
+instance using exact scores, then average over matrices in each
+size and family.
+Across the six groups, the mean correlations with
+\(p_{\rm opt}\) are 0.601--0.755 for \(J\) and 0.516--0.615
+for \(P_{\rm acc}\). Dividing each score by \(G_1\) gives
+correlations of 0.681--0.851 and 0.640--0.798, respectively
+(Table~\ref{tab:selector-ranks}).
+Selecting by exact \(J/G_1\) improves
+mean optimum-hit probability per core gate by 9.6\% over
+acceptance-cost selection on the uniform family at \(n=8\)
+(pointwise 95\% paired bootstrap ratio \(1.096\;[1.002,1.231]\)).
+At \(n=10,12\) the point estimates are about 1\% lower
+than for acceptance-cost selection in that family.
+With 512 samples, root mean squared errors are 0.009--0.015
+in \(J\) and 0.016--0.022 in \(M_4\). These errors are on an
+absolute scale. As in the analysis following Theorem~\ref{thm:estimator},
+ordering candidates requires additive errors small relative to the gaps.
+
+\subsection{Full-circuit simulations}
+\label{sec:measurement}
+
+We select from each guided pool by exact \(P_{\rm acc}/G_{\rm full}\)
+over low-weight errors before computing the optimum or the output
+probabilities. The baseline uses the native matrix and identical
+state preparation, shell weights, and three BP1 rounds.
+We simulate the emitted gate sequence, starting from the
+all-zero state. The simulation checks the prepared amplitudes
+and the reset of all work qubits. It postselects the error
+register and applies the final syndrome Hadamards; measuring
+the error register first is equivalent because the registers
+are disjoint. The recovered probabilities agree with
+Eq.~\eqref{eq:prob} to \(10^{-10}\). We compute \(p_{\rm opt}\)
+by summing the simulated Born probabilities of all accepted optimal
+assignments. The circuit includes state preparation, phase
+encoding, syndrome multiplication, reversible BP1 and
+Hadamards. Each logical gate has unit cost.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact Born probabilities from ideal gate-level simulations
+on 20 matrices per group. The unconditional \(p_{\rm opt}\) is the
+joint probability of acceptance and an optimum. The hit ratio divides
+the unrounded mean \(p_{\rm opt}\) for \(H\) by that for \(A\). The last column reports
+\(\langle p_{\rm opt}/G_{\rm full}\rangle_H/
+\langle p_{\rm opt}/G_{\rm full}\rangle_A\),
+where means are across matrices and \(G_{\rm full}\) includes all
+logical gates per attempt. The 95\% bootstrap interval resamples
+matched native (\(A\)) and selected (\(H\)) representations.}
+\label{tab:measurement}
+\vspace{.4em}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lr rrr rr l}
+\toprule
+&&\multicolumn{3}{c}{Optimum-hit probability}&
+\multicolumn{2}{c}{Full gates}&\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Family & \(n\)&\(A\) (\%)&\(H\) (\%)&Hit ratio&\(A\)&\(H\)&Efficiency ratio\\
+\midrule
+\input{sections/table_circuit_measurements}
+\end{tabular}
+\end{table}
+
+Across the six groups in Table~\ref{tab:measurement}, the mean
+optimum-hit probability rises by a factor of 1.25--1.67 before gate normalization.
+Full-gate efficiency improves in 116 of 120 individual instances.
+For \(n=12\) in the paired family the optimum-hit probability
+increases from 0.66\% to 1.11\%, and total logical gates decrease
+from 1,224 to 967 on average. The efficiency ratio is
+2.14 [1.96, 2.36]. Assigning costs of five to Toffoli and ten
+to \(R_y\) changes the six ratios to 1.50--2.25, preserving
+the group-level improvement under this illustrative model.
+
+As a reproducible example, the first paired \(n=8\) instance
+(seed 21361208) has optimum 13 out of 16 clauses. An accepted
+syndrome-register measurement yields
+\(x'=\mathtt{10111110}\) with the selected representation.
+Classical recovery gives \(x=U^Tx'=\mathtt{10100110}\)
+(both bit strings list coordinates from 8 down to 1),
+which satisfies 13 clauses. In 20,000 simulated shots per circuit,
+the native circuit yields 342 optimum hits and the transformed
+circuit 392, using 815 and 662 gates per shot, respectively. Both use 89
+logical qubits.
+
+\subsection{Larger instances}
+
+
+\begin{table}[!ht]
+\centering
+\caption{Guided search by acceptance per core gate, with original
+(\(A\)) and selected (\(H\)) representations. The last column is
+the ratio of mean \(J/G_1\) across matrices and its 95\%
+paired bootstrap interval.}
+\label{tab:multistep-large}
+\small
+\begin{tabular}{lr rr rr @{\hspace{1.8em}}l}
+\toprule
+& &\multicolumn{2}{c}{Acceptance}&\multicolumn{2}{c}{Core gates}&\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Family & \(m\) & \(A\)&\(H\)&\(A\)&\(H\)&\(J/G_1\) ratio\\
+\midrule
+\input{sections/table_multistep_sampled}
+\end{tabular}
+\end{table}
+
+In the paired ensemble, the selected-to-native ratio of mean \(J/G_1\)
+ranges from 3.08 to 3.25 (Table~\ref{tab:multistep-large}).
+At \(m=512\), mean acceptance rises from 0.195 to 0.388, while
+mean core cost falls from 19,968 to 13,705 gates. Among accepted
+outputs the estimated satisfaction fraction, computed as
+\(1/2+J/P_{\rm acc}\) within each matrix and then averaged, rises
+from 0.594 to 0.605. The selected graph has a mean of 68 four-cycles, down from
+1,026, and weight-11 recovery rises from 0.044 to 0.183.
+For an erroneous column \(j\), BP1 blocks its first-round flip
+if any adjacent check is hit by an odd number of other errors.
+In a uniform weight-\(k\) error conditioned on including \(j\),
+the expected number of other errors incident to check \(i\) is
+\((k-1)(\wt(r_i)-1)/(m-1)\). An odd count is at least one, so
+this expectation bounds the probability of cancellation at check
+\(i\). The union bound over adjacent checks gives an upper bound
+on the probability of a blocked flip. For each pair used in the
+explicit construction, the row addition eliminates one neighbor
+from the jointly occurring columns and reduces the target row
+weight by \(t_p-s_{\rm source}\). In the guided search results,
+the mean column degree falls from 3 to 2.26, and the mean of
+\(\sum_{i\in N(j)}(\wt(r_i)-1)\) falls from 17.95 to 10.28,
+giving mean upper bounds of 0.351 and 0.201 at weight 11.
+Replaying the weight-11 validation errors, the fraction of error
+bits flipped in round one increases from 76.7\% to 82.7\%,
+and false flips per error pattern decrease from 4.00 to 2.82.
+The reduction in four-cycles also removes short feedback paths
+through shared checks. At this size, guided
+search uses only the matrix to generate candidates and achieves
+higher mean acceptance (0.388 versus 0.377) and fewer mean
+core gates (13,705 versus 13,792) than the construction supplied
+with the true pairs.
+
+In the uniform ensemble the same ratio declines
+from 1.06 to 1.02. Repricing the same circuits with a Toffoli cost
+of five gives \(J/G_5\) ratios of 3.66--3.87 for the paired
+ensemble and 1.02--1.07 for the uniform ensemble.
+In the small uniform circuits, each column
+occupies 25--37.5\% of the rows. For two distinct uniform
+three-variable columns, the probability of sharing two checks
+is \(3(n-3)/(\binom n3-1)=O(n^{-2})\). With \(m=2n\),
+the expected number of four-cycles stays bounded, so only
+an \(O(n^{-1})\) expected fraction of columns take part in them.
+Opportunities to use repeated local overlap therefore diminish
+with size. The full-circuit and core experiments also measure
+different outcomes and use different relative error weights.
+
+Theorem~\ref{thm:estimator} supplies the \(J/G_1\) estimates
+in Tables~\ref{tab:multistep-large} and~\ref{tab:industry} from
+independent validation draws without enumerating \(2^n\)
+assignments. Within the search, its single-candidate standard
+error for \(J\) is at most \(\sqrt{P_{\rm acc}/(4N)}\), or about
+0.013 at \(P_{\rm acc}=0.35\) for \(N=512\), and 0.0065 at
+\(N=2048\). This scale is comparable to the measured
+512-sample error for \(J\). Common draws can improve the
+precision of differences between candidates. Large differences
+in acceptance or cost give the simpler criteria a strong signal,
+while resolving small moment differences requires more precision.
+Figure~\ref{fig:k4} illustrates why the distribution can matter
+when acceptance alone ties.
+Across the six groups, the largest relative difference in mean
+\(J/G_1\) or \(M_4/G_1\) between the acceptance-cost selector and
+the edge-count or moment-based selectors is about 3\%
+(Table~\ref{tab:multistep-comparison}).
+
+We estimate the recovery disagreement \(\delta\) between the
+native and acceptance-cost-selected representations by replaying
+the paired validation errors. The group means are 0.50--2.23\%
+for the uniform ensemble and 23.97--26.64\% for the paired
+ensemble. This quantifies how often changing the graph changes
+BP1's recovery decision on the input error distribution.
+
+\input{figures/scaling}
+
+Before decoding, the native matrix gives a measure of the
+scope for local sparsification. A row addition \(r_i\gets r_i+r_j\)
+saves \(2|\operatorname{supp}(r_i)\cap\operatorname{supp}(r_j)|
+-\wt(r_j)\) nonzeros. For each target row we take the largest
+positive saving allowed by the column-weight cap, or zero, and
+divide their sum by the native edge count (Fig.~\ref{fig:scaling}).
+The mean is 0.46--1.24\%
+on uniform instances and 37.28--37.62\% on paired instances.
+For comparison, in the original degree-optimized 50,000-clause
+DQI instance \cite{dqidata}, an uncapped scan finds 14,293
+improving moves among 974,407,440 ordered row pairs. The best
+single move saves four of the 2,698,655 nonzeros and the same
+sum of per-row savings is 0.24\% of the native edge count.
+This degree-optimized instance has many four-cycles and a
+mean row weight of \(2{,}698{,}655/31{,}216\approx86.5\),
+compared with 6 in the synthetic ensembles. A source row of
+weight 86 or 87 needs at least 44 shared columns to reduce
+edge count. A four-cycle certifies only two shared columns.
+The constituent moves are scored independently on the native
+matrix, so their combined saving can differ.
+
+\subsection{Industrial encoding and soft decoding}
+\label{sec:industrial}
+
+We tested the sparsest candidate on three thresholds of one
+synthetic automotive integer program \cite{sabater2025}. Each
+encoding has 408 variables and 1,001 clauses. Both BP1 and an
+eight-round classical min-sum decoder used the same pair of
+representations. Sparsification reduces the nonzero count from
+2,239 to 2,181 and the BP1 core gate count by about 2\%.
+The estimated BP1 \(J/G_1\) ratios span 0.97--1.07, and all three
+intervals for the change in \(J\) include zero. Min-sum acceptance
+increases by 2.8--3.1 percentage points. The thresholds have the
+same check graph up to clause ordering, so the three acceptance
+estimates for a given decoder and representation measure the same
+underlying probability. Appendix~\ref{app:automotive} gives the
+encoding, decoder settings and paired intervals.

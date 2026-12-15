@@ -1,0 +1,68 @@
+\section{Introduction}
+
+Decoded quantum interferometry (DQI) for binary MAX-XORSAT uses a
+decoder to prepare samples of assignments to a set of XOR clauses
+\cite{jordan2025}. We ask whether the choice of parity checks matters
+when the clauses and the decoding rule are fixed. Adding one check
+row to another relabels each syndrome. Exactly the same errors are
+compatible with the new label as with the old one. After measurement,
+a classical change of coordinates maps the sampled assignment back
+to the original variables (Fig.~\ref{fig:overview}).
+
+Write \(B\) for the clause-by-variable matrix and \(A=B^T\) for
+the parity-check matrix. A sequence of row additions gives \(H=UA\)
+with \(U\) invertible over \(\F\). For an error \(y\), the new syndrome
+is \(Hy=U(Ay)\). For a measured string \(x'\), the original assignment
+is \(x=U^Tx'\), so \(Bx=H^Tx'\) preserves every clause value.
+The syndrome register still has one qubit per row. The all-neighbors
+bit-flipping decoder (BP1) simultaneously flips each bit that has
+at least one incident check and whose incident checks are all
+unsatisfied \cite{sabater2025}. Row addition changes these
+neighborhoods. It can therefore change which errors BP1 recovers
+and which amplitudes interfere in the accepted output. We write
+\(P_{\rm acc}\) for the probability that postselection succeeds,
+that is, that the error register reads zero after decoding.
+
+\input{figures/overview}
+
+Classical iterative decoding has long used equivalent and adaptive
+check representations, including graphs with additional redundant
+checks \cite{yedidia2002,jiang2006}. In direct DQI, adding a check
+requires an extra syndrome qubit. Gaussian elimination to echelon
+form also uses invertible row operations, but it can introduce
+nonzeros in nonpivot columns. Each added edge costs a syndrome
+CNOT and changes a local flip test. We therefore search among
+sparse representations. Related changes of variable basis simplify
+classical Gibbs sampling for right-invertible XORSAT
+\cite[Appendix~A]{zhou2026}.
+
+DQI research includes reversible Gaussian elimination
+\cite{patamawisut2025}, coherent BP1 for integer programs
+\cite{sabater2025}, gate-budget comparisons \cite{bollmann2026},
+spectral kernels \cite{wang2025} and locally quantum decoders
+\cite{shutty2026}. Scrambled algebraic codes \cite{mazumder2026},
+Max-LINSAT encodings \cite{thelen2026} and the choice of favorable
+degree distributions \cite{jordan2025} concern how an instance is
+constructed. Here we compare representations of a given instance.
+Full-circuit simulations use small instances and ideal logical gate
+counts. The larger experiments estimate objective moments.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item We give a sufficient condition for decoded-output invariance
+under invertible row transformations and exhibit a change in output
+distribution at equal acceptance when BP1 recovers different errors.
+\item We give an unbiased, at-most-two-query estimator of
+acceptance-weighted objective moments for deterministic imperfect
+decoders. We use it to evaluate candidate representations on instances
+where enumerating output assignments is impractical.
+\item We derive BP1 core gate savings for an explicit transformation
+on a synthetic clause family designed around repeated variable
+pairs. A statistic of local edge reductions distinguishes the
+paired and uniform ensembles before decoding.
+\item We compare optimum-hit efficiency in small reversible circuits
+and moment efficiency at larger sizes. The strongest gains occur in
+the constructed paired ensemble. We measure smaller gains on the
+uniform ensemble and use a classical min-sum transfer test on one
+synthetic industrial encoding.
+\end{itemize}

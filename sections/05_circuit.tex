@@ -1,0 +1,79 @@
+\section{Reversible BP1 and costs}
+\label{sec:circuit}
+
+Let \(N(j)=\{i:H_{ij}=1\}\). The all-neighbors bit-flipping
+rule \cite{sabater2025} has the syndrome-only form
+\[
+ s_0=Hy,\qquad b_{t,j}=\bigwedge_{i\in N(j)}s_{t,i},\qquad
+ s_{t+1}=s_t+Hb_t,\qquad D_H(s_0)=\sum_{t=0}^{T-1}b_t.
+\]
+For \(N(j)=\varnothing\) we set \(b_{t,j}=0\).
+The updates within a round are simultaneous, and zero residual
+syndrome is a fixed point.
+
+The circuit in Fig.~\ref{fig:overview} computes \(Hy\), then each \(b_t\) in
+a fresh register using controlled NOTs. It computes \(s_{t+1}\)
+from \(s_t,b_t\) for all rounds except the last, XORs the
+flip history into the original error register, and reverses
+the history computation. The initial syndrome is preserved
+and all workspace is clean. For \(d_j=|N(j)|\ge2\) an AND
+uses \(2d_j-3\) Toffoli gates and \(d_j-2\) reusable clean
+scratch qubits. For \(d_j=1\) it uses one CNOT.
+The emitted CNOT/Toffoli network gives logical gate and qubit
+counts before physical routing or fault-tolerant synthesis. Let
+\(N_+=|\{j:d_j>0\}|\) and \(N_1=|\{j:d_j=1\}|\) count columns of
+positive and unit weight, respectively. The counts are
+\begin{align}
+ G_{\rm CX}&=\nnz(H)+2(T-1)(n+\nnz(H))+2TN_1+TN_+,\\
+ G_{\rm CCX}&=2T\sum_{j:d_j\ge2}(2d_j-3),\\
+ N_{\rm core}&=m+n+Tm+(T-1)n+\max(0,\max_jd_j-2).
+ \label{eq:resources}
+\end{align}
+For a specified relative Toffoli cost \(\gamma\) we use
+\[
+ G_\gamma=G_{\rm CX}+\gamma G_{\rm CCX}+n+\wt(v).
+\]
+The last two terms count the final Hadamards and phase gates.
+The logical core model excludes state preparation. We use \(\gamma=1,T=3\)
+unless indicated otherwise. The column-weight cap of five gives
+all candidates a common budget of three reusable scratch qubits.
+Each circuit uses \(\max(0,\max_j d_j-2)\) of these qubits.
+In Table~\ref{tab:measurement}, the selected circuit uses one or
+two more scratch qubits than the native circuit in 75 of 120 pairs.
+Gate counts are checked against emitted CNOT/Toffoli networks,
+and the clean-ancilla map is tested exhaustively on small inputs.
+
+\paragraph{State preparation for the circuit experiment.}
+B\"artschi and Eidenbenz give ancilla-free circuits for fixed-weight
+Dicke states and discuss preparation of general symmetric states
+\cite{bartschi2019}. Our circuit prepares a weighted superposition
+of the weight-0, weight-1 and weight-2 Dicke states by reusing two
+syndrome qubits as a binary weight counter. With positions numbered
+from zero, let \(k\) be the weight of the prefix before
+position \(j\). The probability of setting the next bit to
+one conditional on that prefix is
+\[
+ t_{j,k}=
+ \frac{\sum_{h=0}^{2}\binom{m-j-1}{h-k-1}\alpha_h^2}
+      {\sum_{h=0}^{2}\binom{m-j}{h-k}\alpha_h^2},
+\]
+where out-of-range binomial coefficients vanish and
+\(\alpha_h=w_h/\sqrt{\binom mh}\).
+A rotation \(R_y(2\arcsin\sqrt{t_{j,k}})\) controlled by the
+counter followed by a controlled increment prepares this
+conditional distribution coherently. We use a two-bit
+Gray-code multiplexor (four rotations and four CNOTs per
+position), set the rotation to zero on unreachable counter
+states, and reverse all increments after preparation.
+This erases the counter, leaving the positive amplitudes in
+Eq.~\eqref{eq:input} before application of the phase gates.
+The preparation uses at most \(12m\) logical gates, with
+arbitrary \(R_y\) rotations counted as single gates.
+For the circuit experiment below we count all emitted gates,
+including state preparation, in \(G_{\rm full}\).
+For general \(\ell\), the same construction multiplexes over
+\(2^{\lceil\log_2(\ell+1)\rceil}\) counter states. With logarithmic
+work space for reversible increments, it uses
+\(O(m(\ell+1))\) logical gates before rotation synthesis.
+The \(G_1\) comparisons at larger \(\ell\) omit this preparation
+cost, which enters the end-to-end resource comparison.

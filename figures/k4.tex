@@ -1,0 +1,64 @@
+\begin{figure}[htbp]
+\centering
+\input{figures/k4_data}
+\begin{tikzpicture}[font=\footnotesize]
+  \newcommand{\tannergraph}[3]{%
+    \begin{scope}[yshift=#1]
+      \node[anchor=west] at (-.33,0) {#2};
+      \foreach \j/\i/\hit in #3 {
+        \ifnum\hit=1
+          \draw[plotblue,semithick] ({.47*(\j-1)},.51) -- ({.48+.68*(\i-1)},-.48);
+        \else
+          \draw[black!38] ({.47*(\j-1)},.51) -- ({.48+.68*(\i-1)},-.48);
+        \fi
+      }
+      \foreach \j/\edge in {0/12,1/13,2/14,3/23,4/24,5/34} {
+        \filldraw[fill=white] ({.47*\j},.51) circle (1.4pt);
+        \node[above=1pt] at ({.47*\j},.51) {\scriptsize\(\edge\)};
+      }
+      \foreach \i in {1,2,3} {
+        \filldraw[fill=white] ({.42+.68*(\i-1)},-.54) rectangle ++(.12,.12);
+        \node[below=2pt] at ({.48+.68*(\i-1)},-.48) {\scriptsize\(\i\)};
+      }
+    \end{scope}
+  }
+  \node[anchor=west,font=\footnotesize\bfseries] at (-.33,1.47) {(a) Tanner graphs};
+  \tannergraph{.33cm}{\(A\)}{\EdgesNative}
+  \tannergraph{-1.47cm}{\(H\)}{\EdgesChanged}
+  \node[anchor=west] at (-.33,-2.63)
+    {\(\Had\ \to\ \text{measure }x'\ \to\ x=U^Tx'\)};
+  \begin{scope}[xshift=4.54cm,yshift=-1.88cm,x=1.26cm,y=6cm]
+    \node[anchor=west,font=\footnotesize\bfseries] at (-.42,.558)
+      {(b) Conditional output probabilities};
+    \foreach \value in {0,.1,.2,.3,.4} {
+      \draw[black!17] (-.1,\value) -- (8.04,\value);
+      \node[anchor=east] at (-.12,\value) {\pgfmathprintnumber[fixed]{\value}};
+    }
+    \draw (-.1,.445) -- (-.1,0) -- (8.04,0);
+    \foreach \i/\bits/\a/\h/\optimal in \OutputBars {
+      \fill[plotblue] ({\i+.10},0) rectangle ({\i+.45},\a);
+      \fill[plotorange] ({\i+.47},0) rectangle ({\i+.82},\h);
+      \ifnum\optimal=1
+        \node[below=3pt,font=\scriptsize\bfseries] at ({\i+.46},0) {\bits};
+      \else
+        \node[below=3pt,font=\scriptsize] at ({\i+.46},0) {\bits};
+      \fi
+    }
+    \fill[plotblue] (2.97,.47) rectangle ++(.25,.021);
+    \node[anchor=west] at (3.26,.48) {\(A\)};
+    \fill[plotorange] (4.45,.47) rectangle ++(.25,.021);
+    \node[anchor=west] at (4.74,.48) {\(H=UA\)};
+    \node at (3.97,-.106) {Recovered assignment \(x\) \(\ (x_3x_2x_1)\)};
+  \end{scope}
+\end{tikzpicture}
+\caption{\(K_4\) with the all-ones target after one BP1 round at \(\ell=1\).
+Circles are error coordinates labeled by graph edges and squares
+are checks. Blue Tanner edges mark recovered single errors.
+Both representations accept with probability 0.75, with recovery
+disagreement \(\delta=1/6\). Bold assignments
+are optimal. Their total probability rises from 0.496 to 0.607
+conditional on acceptance, corresponding to 0.372 and 0.455 per
+circuit attempt. The conditional distributions have total
+variation distance 0.383.}
+\label{fig:k4}
+\end{figure}

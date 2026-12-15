@@ -1,0 +1,32 @@
+\section{Exploiting repeated variable pairs}
+
+To isolate the effect of repeated variable pairs, we construct a
+synthetic three-variable XOR family and partition the variables
+into disjoint pairs. Each clause
+contains both members of one pair and one variable outside it.
+The following construction quantifies representation freedom
+in this family.
+
+\begin{proposition}
+\label{prop:paired}
+For even \(n\) in this family, there exists an invertible row transformation with
+\(\nnz(H)\le 5m/2\) and all column weights between two and four.
+For the BP1 core circuit with \(\gamma=1\), the transformation
+saves at least \((6T-1)m/2\) gates.
+\end{proposition}
+\begin{proof}
+For each pair \(p=\{i,j\}\), let \(t_p\) be its number of
+joint occurrences and \(s_i,s_j\) the counts as the single
+outside variable. Adding one row to the other saves
+\(t_p-s_{\rm source}\) nonzeros. Choose the source with fewer
+single occurrences and apply the move if its saving is positive.
+Disjoint moves commute, giving total saving at least
+\(\sum_p(t_p-\min(s_i,s_j))\ge m/2\), because both the
+joint and singleton counts sum to \(m\).
+Each clause contributes nonzero bits in two distinct pairs,
+each of weight one or two. With every \(d_j\ge2\),
+the core formula simplifies to
+\(G_1=(6T-1)\nnz(H)+(2T-1)n-5Tm+\wt(v)\), giving the result.
+\end{proof}
+This is a resource guarantee for the specified circuit.
+The associated decoder performance is evaluated below.

@@ -1,0 +1,224 @@
+\section{Supplementary experiment results}
+
+\begingroup
+\setlength{\intextsep}{4pt}
+\setlength{\abovecaptionskip}{6pt}
+\begin{table}[H]
+\centering
+\caption{Mean Spearman rank correlations across 20 matrices in each
+group. Each correlation compares exact candidate scores within a
+matrix. The left pair uses \(p_{\rm opt}\) as the reference.
+The right pair divides all scores by \(G_1\) and uses
+\(p_{\rm opt}/G_1\) as the reference.}
+\label{tab:selector-ranks}
+\small
+\begin{tabular}{lr rr rr}
+\toprule
+& & \multicolumn{2}{c}{Raw scores} & \multicolumn{2}{c}{Per core gate}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Family & \(n\) & \(J\) & \(P_{\rm acc}\) & \(J/G_1\) & \(P_{\rm acc}/G_1\)\\
+\midrule
+Uniform & 8  & 0.601 & 0.519 & 0.681 & 0.640\\
+Uniform & 10 & 0.663 & 0.516 & 0.778 & 0.715\\
+Uniform & 12 & 0.672 & 0.583 & 0.765 & 0.713\\
+Paired  & 8  & 0.678 & 0.572 & 0.815 & 0.762\\
+Paired  & 10 & 0.755 & 0.582 & 0.851 & 0.798\\
+Paired  & 12 & 0.729 & 0.615 & 0.829 & 0.773\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Exact optimum-hit efficiency \(10^3p_{\rm opt}/G_1\),
+averaged over 20 matrices per group. The single-move selector
+considers the native matrix and all admissible single row additions.
+Sampled selectors use 512 trials per candidate.}
+\label{tab:multistep-exact}
+\small
+\begin{tabular}{l rrr rrr}
+\toprule
+& \multicolumn{3}{c}{Uniform} & \multicolumn{3}{c}{Paired}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Selector & \(n=8\) & \(n=10\) & \(n=12\) & \(n=8\) & \(n=10\) & \(n=12\)\\
+\midrule
+\input{sections/table_multistep_exact}
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Ratios of mean \(J/G_1\) and \(M_4/G_1\) to their
+respective means under acceptance-per-core-gate selection.
+Each selector uses the same guided pool for a given instance.
+The means use independent validation draws on 20 matrices per group.}
+\label{tab:multistep-comparison}
+\small
+\begin{tabular}{lr rr rr rr}
+\toprule
+& & \multicolumn{2}{c}{Min.\ nonzeros}
+  & \multicolumn{2}{c}{Select by \(J/G_1\)}
+  & \multicolumn{2}{c}{Select by \(M_4/G_1\)}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Family & \(m\) & \(J/G_1\) & \(M_4/G_1\) & \(J/G_1\) & \(M_4/G_1\)
+& \(J/G_1\) & \(M_4/G_1\)\\
+\midrule
+\input{sections/table_multistep_comparison}
+\end{tabular}
+\end{table}
+\endgroup
+
+\subsection{Check against the target-averaged moment}
+For each of the two \(K_4\) representations, the verification code
+computes \(J\) from the output probabilities for all 64 target
+strings and compares their mean with the target average of
+Eq.~\eqref{eq:moment}. For fixed \(H,D_H\) and shell weights
+and uniform \(v\), the phase
+\((-1)^{v^T(y+y'+e_j)}\) averages to zero unless \(y'=y+e_j\).
+Counting each surviving undirected pair once gives
+\[
+ \overline J(H):=\mathbb E_v J(H,v)
+ =\frac1m\sum_{j=1}^m\;\sum_{\substack{y\in S_H,\ y_j=0\\y+e_j\in S_H}}
+ c_yc_{y+e_j}.
+\]
+Keeping only those partners in the estimator for \(J\) yields an
+unbiased estimate of this target average.
+
+\subsection{Precision across a candidate pool}
+\label{app:precision}
+Theorem~\ref{thm:estimator} bounds the variance for each candidate.
+For a fixed pool of \(L\) representations, median-of-means estimates
+with \(O(\epsilon^{-2}\log(L/\eta))\) independent trials per candidate
+are all within additive error \(\epsilon\) with probability at least
+\(1-\eta\). Chebyshev's inequality bounds the failure probability for
+one block mean. Taking the median of independent blocks amplifies
+confidence, and a union bound covers the pool. On this event an
+estimated gap greater than \(2\epsilon\) certifies the ordering of
+two candidates. Small relative errors for small moments require a
+correspondingly smaller additive tolerance.
+
+\section{Candidate generation}
+\label{app:candidate-generation}
+
+All synthetic searches use 16 random walks. Each walk has depth eight
+at \(n=8,10,12\) and depth \(\min(32,\lfloor n/4\rfloor)\) at larger sizes.
+
+\begin{algorithm}[H]
+\caption{Candidate generation from the native parity-check matrix}
+\label{alg:pool}
+\small
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+\item Start with \(A\). For \(n\le16\), enumerate ordered row
+additions. For \(n>16\), make 48 one-step proposal calls from
+\(A\) with the two selection rules below chosen with equal
+probability. Retain matrices obeying the column-weight cap.
+\item Start each random walk at \(A\). At each step, make eight
+draws. For each draw,
+sample a column uniformly. When its weight is at least two,
+draw two of its rows with probability 0.85. Otherwise draw
+two rows from the whole matrix. Use the drawn order for the
+row addition. Discard moves that leave the matrix unchanged
+or exceed the cap.
+Alternate walks that choose the sparsest admissible proposal and
+walks that choose uniformly among admissible proposals. Stay at
+the current matrix if none survives. Save checkpoints at steps
+2, 4, 8, 16, 32 and the final step when reached.
+\item For guided search, run four additional descents from \(A\)
+for at most \(\lfloor n/2\rfloor\) moves each. Enumerate admissible
+strict edge reductions at each step. Choose the best move in the
+first descent and sample uniformly from up to eight of the best
+moves in the other three. Stop if no such move exists. Save
+checkpoints at powers of two through 128 and the final matrix.
+\item Deduplicate by matrix and retain the first row path for
+each representation. Use this pool for every selector.
+\end{enumerate}
+\end{algorithm}
+
+\paragraph{Classical replay times.}
+On one AMD Ryzen 7 8745H core with Python 3.14, replaying the
+\(m=512\) paired instance (seed 23372008) and the industrial
+threshold-890 instance took 9.8 and 17.9 CPU seconds, respectively.
+
+
+\section{Automotive encoding and validation}
+\label{app:automotive}
+
+We use the public nine-variable synthetic automotive integer
+program and gadget encoder of \cite{sabater2025}, revision
+\href{https://github.com/BCG-X-Official/dqi/tree/8456eaddb0033fa703c169c19ff264b51ccd0711}{8456eadd}.
+For the nine binary decisions \(u_i\), the encoder uses the
+constraint \(\sum_{i=1}^9 u_i<5\). The maximum feasible value of
+the program's objective \(c^Tu\) is 1272.
+We pass the lower bound \(L\) directly to the encoder's objective
+comparator, which tests \(c^Tu\ge L\). The three bounds 890, 1144
+and 1272 are the floors of 70\%, 90\% and 100\% of that optimum,
+respectively. The upstream binary search tests whether a feasible solution
+has integer objective strictly greater than a trial value \(\beta\).
+Its inclusive lower bound is therefore \(L=\beta+1\).
+Each encoded instance has \(n=408,m=1001\) and 2,239 nonzeros.
+These are related threshold variants of one public mock
+application. For each threshold, we keep the encoded target
+\(v\) fixed across representations.
+We evaluate \(\ell=4\), using a guided pool with four walks
+of length 16 and the same guided descents and sample budgets
+as in the larger synthetic experiment.
+
+To test transfer on a graph selected independently of either
+decoder, Table~\ref{tab:industry} compares the native \(A\) with
+the same minimum-edge candidate \(H\) for both decoders.
+The fixed-point flooding min-sum decoder runs for eight rounds.
+It uses a prior in
+\(\{4,8,12\}\), saturation at \(\pm32\), and a message
+normalization factor in \(\{1,3/4\}\).
+The parameters are selected by recovery on 1,024 separate
+errors for each representation, and all three thresholds
+select prior 8 and normalization \(3/4\) for the native and
+minimum-edge matrices. Integer messages use floor rounding of
+their magnitudes and hard decisions break ties toward zero.
+Unit-degree checks use magnitude 32.
+
+After reordering clauses, all three thresholds have the same
+native matrix and the same minimum-edge matrix. The target signs
+vary. Both decoders treat error positions symmetrically under this
+reordering and use the same parameters across thresholds. Thus,
+for each decoder and each representation, the underlying
+\(P_{\rm acc}\) is identical at all three thresholds
+(Eq.~\eqref{eq:prob}). Differences between its three estimates
+reflect separate validation draws. The objective moment \(J\)
+also depends on the target signs.
+
+\begin{table}[htbp]
+\centering
+\caption{Industrial threshold variants. Both decoders compare
+the native \(A\) with the minimum-edge candidate \(H\) in the
+common pool. Each difference subtracts the native value from the
+selected value within the indicated decoder. The BP1 ratio is
+\([J(H,v)/G_1(H)]/[J(A,v)/G_1(A)]\).
+Pointwise 95\% bootstrap intervals resample twenty paired blocks
+of 500 validation draws within each threshold. Acceptance
+differences are in percentage points (pp).}
+\label{tab:industry}
+\vspace{.4em}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r c c c c}
+\toprule
+\multicolumn{5}{@{}l}{\textbf{BP1}}\\
+Threshold & \(G_1(A)\to G_1(H)\) & \(P_{\rm acc}(A)\to P_{\rm acc}(H)\)
+& \(J/G_1\) ratio & \(10^3\Delta J\)\\
+\midrule
+\input{sections/table_industrial}
+\end{tabular}
+\end{table}
+
+At threshold 890, the BP1 estimate of \(J\) falls by 4.7\%, while
+the min-sum estimate rises by \(0.75\times10^{-3}\).
+Equal values of \(J\) give an efficiency ratio of
+\(G_1(A)/G_1(H)\approx1.021\). At threshold 1144 the efficiency
+interval lies above one while the BP1 \(\Delta J\) interval includes zero.
+The native BP1 \(J\) estimates range from 0.0125 to 0.0167, with
+single-arm standard errors of \((2.1\text{--}2.8)\times10^{-3}\)
+on 10,000 validation draws. The min-sum \(\Delta J\) intervals are
+above zero at the two lower thresholds.

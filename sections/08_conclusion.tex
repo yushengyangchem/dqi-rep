@@ -1,0 +1,67 @@
+\section{Discussion and conclusion}
+
+Replacing \(A\) by \(UA\) sends each syndrome \(z\) to \(Uz\).
+A decoder transported through \(U^{-1}\) recovers the same errors.
+Running BP1 directly on \(UA\) can change which errors survive
+postselection, and hence which amplitudes interfere at the final
+Hadamards. The largest \(J/G_1\) gains come from the
+synthetic ensemble constructed to contain repeated variable pairs.
+The larger uniform ensemble gains 2--6\%, and the industrial BP1
+ratios are close to one.
+
+The two-query estimator lets us test whether a representation
+selected for sparsity or acceptance per gate also improves
+objective moments when enumeration is impractical. Acceptance
+alone can miss changes in the accepted distribution, as in the
+\(K_4\) example. In the tested pools, the simpler selectors capture
+most observed gains, and sampling error can obscure small
+differences in moment-based rankings.
+
+\subsection{Limitations}
+
+\paragraph{Instances and uncertainty.}
+The paired ensemble tests a deliberately imposed structure.
+The 50,000-clause reference contributes a local sparsity diagnostic
+of 0.24\%. Whether this statistic predicts decoding gains and
+how much broader searches could improve them are open for
+general MAX-XORSAT families. Synthetic groups contain 20 matrices
+each. The industrial rows are dependent threshold variants of
+one synthetic program, with intervals for validation sampling
+within each row. Reported intervals are pointwise. Simultaneous
+claims across settings would require multiplicity adjustment.
+The larger experiments estimate moments, leaving optimum-hit
+probability at those sizes unresolved.
+
+\paragraph{Decoder settings and costs.}
+The BP1 comparisons fix \(\ell\) and \(T\) within each instance.
+Independent tuning, longer runs, and alternatives such as BP
+with ordered-statistics decoding could change the gains.
+Robustness to the candidate generation parameters is open.
+Full-circuit counts at small sizes include state preparation
+and count arbitrary rotations as single logical gates.
+At larger sizes, the core metric omits preparation, whose
+cost grows with \(\ell\) in our construction. An end-to-end
+comparison would need to include classical search and output
+recovery, physical routing, and fault-tolerant synthesis.
+The counts also leave the cost of additional workspace unpriced.
+The selected circuit uses one or two more scratch qubits in 75 of
+120 small-instance pairs (Sec.~\ref{sec:circuit}).
+
+\paragraph{Decoder transfer.}
+The classical min-sum experiment measures the encoded XOR
+objective. It leaves the original ILP feasibility and the cost
+of reversible min-sum unresolved. The representation changes
+several graph properties at once, leaving the specific effect
+of short cycles unresolved. The experiments compare
+representations within DQI, whose structural limitations
+\cite{anschuetz2025,apte2026} and specialized implementations
+\cite{khattar2026} have been studied elsewhere.
+
+\subsection{Code and data availability}
+The experiment scripts are available at
+\url{https://github.com/yushengyangchem/dqi-rep}.
+The per-candidate records, seeds, row operations, and OpenQASM circuits
+are archived on Zenodo at \url{https://doi.org/10.5281/zenodo.25174095}.
+The automotive encoder revision is identified in
+Appendix~\ref{app:automotive}. The 50,000-clause reference matrix is
+\texttt{m50000n31216.tsv} in the data release of \cite{dqidata}.

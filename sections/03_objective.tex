@@ -1,0 +1,89 @@
+\section{Accepted-state objective}
+\label{sec:score}
+
+For the representation \(H=UA\), let
+\[
+ S_H=\{y\in E_\ell:D_H(Hy)=y\},\qquad
+ q_k=\frac{|\{y\in S_H:\wt(y)=k\}|}{\binom mk}.
+\]
+In the original syndrome coordinates, write
+\[
+ b_z(v)=\sum_{\substack{y\in S_H\\Ay=z}}c_y(-1)^{v^Ty}.
+\]
+Determinism ensures at most one successful error for each
+syndrome. After coordinate recovery the unconditional probability
+of accepting and observing \(x\) is
+\begin{equation}
+ p_H(x;v)=\left(2^{-n/2}\sum_z b_z(v)(-1)^{x^Tz}\right)^2,
+ \quad P_{\rm acc}=\sum_xp_H(x;v)=\sum_k w_k^2q_k.
+ \label{eq:prob}
+\end{equation}
+Let \(\delta=\sum_{y\in S_A\triangle S_H}c_y^2\) be the probability
+that the decoders disagree on whether they recover an error drawn
+with weights \(c_y^2\). In common syndrome coordinates, amplitudes
+of shared recovered errors cancel when we subtract the states.
+At most two terms remain per syndrome, with total squared weight
+\(\delta\) before combining terms. For acceptance probabilities
+\(P_A\) and \(P_H\), this gives
+\[
+ |P_H-P_A|\le\delta,\qquad
+ \sum_x |p_H(x;v)-p_A(x;v)|
+ \le \sqrt{2\delta}\,(\sqrt{P_H}+\sqrt{P_A}).
+\]
+Shared errors contribute equally to both acceptance probabilities.
+The squared norm of the amplitude difference is at most \(2\delta\)
+by \((a-b)^2\le 2(a^2+b^2)\) in each syndrome. The Walsh--Hadamard
+transform preserves this norm. Factoring the difference of squared
+output amplitudes and applying Cauchy--Schwarz gives the second bound.
+
+Define the optimum-hit probability \(p_{\rm opt}\) by summing
+\(p_H\) over optimal assignments. For \(p_{\rm opt}>0\),
+independent attempts costing \(G\) gates each use \(G/p_{\rm opt}\)
+gates on average through the first optimal sample.
+A quantity accessible on larger instances is
+the acceptance-weighted excess satisfaction
+\[
+ J(H,v)=\sum_x p_H(x;v)(Q_v(x)-1/2).
+\]
+For \(P_{\rm acc}>0\) the conditional mean satisfaction is
+\(1/2+J/P_{\rm acc}\).
+
+\begin{proposition}[First moment]
+\label{prop:moment}
+For fixed \(H,D_H\) and shell weights \(\boldsymbol{w}=(w_0,\ldots,w_\ell)\),
+\begin{equation}
+ J(H,v)=\frac1{2m}\sum_j(-1)^{v_j}\sum_z b_z(v)b_{z+a_j}(v).
+ \label{eq:moment}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Insert Eq.~\eqref{eq:prob} into the definition of \(J\)
+and use Eq.~\eqref{eq:Q}. Orthogonality retains the
+pairs with \(Ay+Ay'=a_j\), giving the stated sum over syndromes.
+\end{proof}
+This identity specializes the accepted-state analysis
+of \cite{jordan2025,gao2026,apte2026}. It shows how \(J\)
+depends on which errors the decoder recovers.
+
+For illustration, fix the fourth vertex of \(K_4\) to zero,
+use edge order \(12,13,14,23,24,34\), and maximize the cut.
+With \(v=(1,\ldots,1)\in\F^6\), \(\ell=1\), \(w_0=w_1=1/\sqrt 2\), take
+\[
+ A=\begin{pmatrix}1&1&1&0&0&0\\1&0&0&1&1&0\\0&1&0&1&0&1\end{pmatrix},
+ \qquad U=\begin{pmatrix}1&1&0\\0&1&0\\0&0&1\end{pmatrix}.
+\]
+Here \(U\) adds the second check to the first. For an error at
+position 1, the native syndrome is \((1,1,0)^T\). Positions
+1, 3 and 5 have all their incident checks unsatisfied, so a
+synchronous BP1 round flips all three and fails to recover this
+single error. The transformed syndrome is \((0,1,0)^T\).
+Only position 1 passes the flip test on the transformed graph.
+Over all six single errors, one round recovers positions
+\(3,5,6\) for \(A\) and \(1,3,6\) for \(UA\)
+(Sec.~\ref{sec:circuit}). Both recover the zero error, giving
+\(P_{\rm acc}=0.75\) with \(\delta=1/6\). The exact optimum-hit probabilities
+are \(0.371843\) and \(0.455176\), respectively. The total
+variation distance of the conditional output distributions is
+\(0.383277\) (Fig.~\ref{fig:k4}).
+
+\input{figures/k4}

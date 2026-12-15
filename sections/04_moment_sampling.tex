@@ -1,0 +1,80 @@
+\section{A two-query estimator of objective moments}
+\label{sec:sampling}
+
+For integer \(r\ge0\) let \(M_r(H,v)=\sum_xp_H(x;v)Q_v(x)^r\).
+In particular, \(M_0=P_{\rm acc}\) and \(M_1=J+P_{\rm acc}/2\).
+Gil-Fuster et al.\ express low-order moments of the ideal DQI
+distribution through binomial moments under a code-distance
+condition \cite[Theorem~3]{gilfuster2026}. Here the moments are
+weighted by the probability of postselection. The estimator queries
+the actual decoder at two syndromes at most and tests for successful
+recovery of each partner. The query and second-moment bounds apply
+to arbitrary deterministic decoders and moment orders, including
+instances with decoding failures and low-weight syndrome collisions.
+
+Draw \(Y=y\) with probability \(c_y^2\). Independently draw
+\(r\) uniform indices \(j_t\in[m]\) and uniform bits \(b_t\).
+Set \(e=\sum_{t=1}^r b_t e_{j_t}\), with \(e_j\) the
+unit vector in error coordinates.
+
+\begin{theorem}[Two-query moment estimator]
+\label{thm:estimator}
+Compute \(s=Hy\). If \(D_H(s)\ne y\), return \(Z_r=0\).
+Otherwise compute \(y'=D_H(s+He)\). Return zero if
+\(y'\notin E_\ell\) or \(Hy'\ne s+He\); otherwise return
+\begin{equation}
+ Z_r=\frac{c_{y'}}{c_y}(-1)^{v^T(y+y'+e)} .
+ \label{eq:estimator}
+\end{equation}
+Errors with \(c_y=0\) have zero sampling probability.
+Then \(\mathbb E Z_r=M_r\) and
+\(\mathbb E Z_r^2\le P_{\rm acc}\le1\).
+\end{theorem}
+\begin{proof}
+The indicator for a satisfied clause is
+\((1+(-1)^{v_j+a_j^Tx})/2\), so
+\(Q_v(x)^r=\mathbb E_e(-1)^{v^Te+x^TAe}\).
+For fixed \(e\), orthogonality and Eq.~\eqref{eq:prob} give
+\[
+ \sum_x p_H(x;v)(-1)^{v^Te+x^TAe}
+ =\sum_{\substack{y,y'\in S_H\\Ay'=Ay+Ae}}
+ c_yc_{y'}(-1)^{v^T(y+y'+e)}.
+\]
+If the returned \(y'\) lies in \(E_\ell\) and \(Hy'=s+He\),
+then determinism gives \(D_H(Hy')=D_H(s+He)=y'\).
+Thus the second decoder query and the two checks suffice to
+identify the unique successful partner when one exists.
+Averaging Eq.~\eqref{eq:estimator}
+with probability \(c_y^2\) gives this expression, then
+averaging over \(e\) gives \(M_r\). For fixed \(e\), the
+partner map is injective because syndrome translation is
+bijective and each syndrome has at most one successful
+error. Thus
+\[
+ \mathbb E[Z_r^2\mid e]=
+ \sum_{\substack{y\in S_H,\ c_y\ne0\\y'\in S_H,\ Hy'=Hy+He}}c_{y'}^2
+ \le\sum_{y'\in S_H}c_{y'}^2=P_{\rm acc}.
+\]
+\end{proof}
+
+For \(J\), draw \(e=e_j\) uniformly over unit vectors and
+multiply Eq.~\eqref{eq:estimator} by \(1/2\). Both the second
+moment and variance of the resulting \(Z_J\) are at most
+\(P_{\rm acc}/4\).
+Appendix~\ref{app:precision} bounds the sample size for comparing a
+fixed pool to a prescribed additive accuracy.
+The experiments use ordinary sample means with common random numbers.
+
+If the highest attainable quality is \(Q_{\max}>0\) and the
+next lower quality is \(Q_<\), then
+\[
+ 0\le Q_{\max}^{-r}M_r-p_{\rm opt}
+ \le P_{\rm acc}(Q_</Q_{\max})^r.
+\]
+If all assignments are optimal the difference is zero.
+Large \(r\) emphasizes the upper tail, while the normalization
+amplifies statistical error and requires \(Q_{\max}\), which is
+generally unknown on unsolved instances. We use the unnormalized
+\(M_4\) for ranking.
+We verify the estimator by exact summation for \(r=1,2,4,8\)
+on small matrices with dependent checks and collisions.

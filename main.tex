@@ -1,0 +1,71 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,float,tikz}
+\usepackage[hidelinks,pdfusetitle,pdfauthor={Yusheng Yang, Xuhong Song}]{hyperref}
+\usepackage{orcidlink}
+\floatstyle{ruled}
+\newfloat{algorithm}{tbp}{loa}
+\floatname{algorithm}{Algorithm}
+\definecolor{plotblue}{HTML}{1D6185}
+\definecolor{plotorange}{HTML}{AE4D22}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\nnz}{\operatorname{nnz}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Had}{\mathcal W}
+\title{Syndrome Representation Selection for Bit-Flipping in Decoded Quantum Interferometry}
+\author{%
+  Yusheng Yang\,\orcidlink{0000-0002-3584-4954}%
+  \thanks{\href{mailto:yushengyangchem@gmail.com}{yushengyangchem@gmail.com}},
+  Xuhong Song\thanks{\href{mailto:songxuhong93@qq.com}{songxuhong93@qq.com}}\\
+  \small Arclight Quantum Computing Inc., Beijing, China%
+}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+In decoded quantum interferometry (DQI), the same bit-flipping rule can
+recover different errors when applied to equivalent parity-check matrices.
+For binary MAX-XORSAT, an invertible row transformation \(H=UA\)
+preserves the code and the number of syndrome qubits. After
+measurement, \(x=U^Tx'\) recovers an assignment to the original problem.
+If the decoder recovers the same errors on both graphs, the accepted output
+distributions agree in these coordinates. In a four-vertex Max-Cut example,
+one row addition changes which errors the all-neighbors bit-flipping decoder
+(BP1) recovers. Decoding succeeds with probability 75\% on both graphs.
+The probability of accepting and sampling an optimum rises from 37.2\% to 45.5\%.
+In ideal simulations with 16--24 clauses, selecting by acceptance per
+logical gate raises the mean optimum-hit probability by a factor of
+1.25--1.67 and the mean optimum-hit probability per gate by a factor
+of 1.45--2.14. At 128--512 clauses, we score an accepted sample by
+the fraction of clauses it satisfies minus one half, and a rejected
+sample by zero. With state-preparation gates excluded,
+the gain in mean score per logical gate falls from 6\%
+to 2\% as uniform random instances grow. It is roughly threefold on
+a synthetic family designed around repeated variable pairs. On three
+thresholds of one synthetic automotive program, selecting the sparsest
+candidate gives ratios of 0.97--1.07 on the same metric.
+\end{abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_equivalence}
+\input{sections/03_objective}
+\input{sections/04_moment_sampling}
+\input{sections/05_circuit}
+\input{sections/06_repeated_pairs}
+\input{sections/07_experiments}
+\input{sections/08_conclusion}
+\section*{Acknowledgements}
+The authors acknowledge the use of artificial intelligence tools
+for manuscript editing and assistance with research code.
+
+\bibliographystyle{unsrt}
+{\small\bibliography{references}}
+
+\clearpage
+\appendix
+\input{sections/appendix_experiments}
+
+\end{document}
